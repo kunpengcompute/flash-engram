@@ -9,10 +9,6 @@ on:
       pr_id:
         required: true
         type: string
-      runs_on_arch:
-        required: false
-        type: string
-        default: "arm"
       target_branch:
         required: true
         type: string
@@ -33,21 +29,9 @@ jobs:
           repository: ${{atomgit.repositoryurl}}
           allow-unsafe-pr-checkout: true
           ref: refs/merge-requests/${{ inputs.pr_id }}/merge
-
-      # - name: oidc-auth
-      #   uses: huaweicloud-oidc-auth
-      #   with:
-      #     audience: mindie_pr_trust
-      #     region: cn-north-4
-      #     agency_urn: iam::0d335fcedd00f3140f8ac01eaca892e0:agency:mindie_pr_trust
-      #     provider_urn: iam::0d335fcedd00f3140f8ac01eaca892e0:oidcProvider:mindie_pr_trust
-
       - name: Execute_shell
         id: exec_shell_step
         run: |-
             set -e
-            pip config --user set global.index https://mirrors.huaweicloud.com/repository/pypi
-            pip config --user set global.index-url https://mirrors.huaweicloud.com/repository/pypi/simple
-            pip config --user set global.trusted-host mirrors.huaweicloud.com
-            python3 -m pip install -r requirements.txt
-            python3 -m pip install . --no-build-isolation
+            chmod +x .gitcode/scripts/ci_build.sh
+            sh .gitcode/scripts/ci_build.sh

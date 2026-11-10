@@ -26,4 +26,3 @@ transformers==5.0.0rc3
 typing_extensions==4.15.0
 urllib3==2.7.0
 wheel==0.46.3
-requests==2.32.5
