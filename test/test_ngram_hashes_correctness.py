@@ -1,3 +1,15 @@
+"""
+Copyright (c) 2026 Huawei Technologies Co., Ltd.
+flash-engram is licensed under Mulan PSL v2.
+You can use this software according to the terms and conditions of the Mulan PSL v2.
+You may obtain a copy of Mulan PSL v2 at:
+        http://license.coscl.org.cn/MulanPSL2
+THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+See the Mulan PSL v2 for more details.
+"""
+
 # test_ngram_hashes_correctness.py
 import numpy as np
 import pytest
@@ -6,6 +18,7 @@ try:
     from flash_engram import core_engram
 except ImportError:
     core_engram = None
+
 
 # ---------- 纯 Python 参考实现 ----------
 def _python_ngram_hashes(input_ids, multipliers, head_vocab_sizes, n_head_per_ngram, pad_id):
@@ -39,6 +52,7 @@ def _generate_random_params(seed=42):
     output = np.zeros((batch_size, seq_len, max_ngram * n_head), dtype=np.int64)
     return input_ids, output, batch_size, seq_len, multipliers, head_vocab_sizes, max_ngram, n_head, pad_id
 
+
 # ---------- 测试类 ----------
 @pytest.mark.skipif(core_engram is None, reason="core_engram 模块未编译，跳过测试")
 class TestGetNgramHashesCpp:
@@ -48,7 +62,7 @@ class TestGetNgramHashesCpp:
         input_ids, output, bs, slen, mult, hv, max_ng, nh, pid = _generate_random_params(seed=1)
         core_engram._get_ngram_hashes_cpp(input_ids, output, bs, slen, mult, hv, max_ng, nh, pid)
         expected = _python_ngram_hashes(input_ids, mult, hv, nh, pid)
-        np.testing.assert_array_equal(output[..., :2 * nh], expected)
+        np.testing.assert_array_equal(output[..., : 2 * nh], expected)
 
     def test_seq_len_one(self):
         input_ids = np.array([[5]], dtype=np.int64)
@@ -61,7 +75,7 @@ class TestGetNgramHashesCpp:
         output = np.zeros((bs, slen, max_ng * nh), dtype=np.int64)
         core_engram._get_ngram_hashes_cpp(input_ids, output, bs, slen, mult, hv, max_ng, nh, pid)
         expected = _python_ngram_hashes(input_ids, mult, hv, nh, pid)
-        np.testing.assert_array_equal(output[..., :2 * nh], expected)
+        np.testing.assert_array_equal(output[..., : 2 * nh], expected)
 
     def test_vocab_size_one(self):
         input_ids = np.array([[7, 8, 9]], dtype=np.int64)
@@ -74,7 +88,7 @@ class TestGetNgramHashesCpp:
         output = np.zeros((bs, slen, max_ng * nh), dtype=np.int64)
         core_engram._get_ngram_hashes_cpp(input_ids, output, bs, slen, mult, hv, max_ng, nh, pid)
         expected = _python_ngram_hashes(input_ids, mult, hv, nh, pid)
-        np.testing.assert_array_equal(output[..., :2 * nh], expected)
+        np.testing.assert_array_equal(output[..., : 2 * nh], expected)
 
     def test_large_odd_seq_len(self):
         rng = np.random.default_rng(2)
@@ -88,4 +102,4 @@ class TestGetNgramHashesCpp:
         output = np.zeros((bs, slen, max_ng * nh), dtype=np.int64)
         core_engram._get_ngram_hashes_cpp(input_ids, output, bs, slen, mult, hv, max_ng, nh, pid)
         expected = _python_ngram_hashes(input_ids, mult, hv, nh, pid)
-        np.testing.assert_array_equal(output[..., :2 * nh], expected)
+        np.testing.assert_array_equal(output[..., : 2 * nh], expected)
