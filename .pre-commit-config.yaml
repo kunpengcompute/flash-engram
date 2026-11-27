@@ -16,7 +16,7 @@ repos:
       - id: check-yaml
         args: ["--allow-multiple-documents"]  # 兼容K8S
         exclude: mkdocs\.yml$  # !!python/name: 标签不兼容 safe_load
-      - id: check-added-large-files  # 拦截>50MB文件（默认阈值）
+      - id: check-added-large-files  # 拦截>500KB文件（默认阈值）
       - id: check-merge-conflict     # 检测未解决的合并冲突（<<<<<<< HEAD）
       - id: detect-private-key       # 检测硬编码的私钥/密钥
       - id: check-json
@@ -51,3 +51,9 @@ repos:
         exclude: '.*\.inc\.md$|.*report_template\.md$|.*contributors\.md$|.*PULL_REQUEST_TEMPLATE\.md$'
         stages: [manual]
         description: "Markdown format check (run in CI: pre-commit run markdownlint --all-files)"
+
+  # gitleaks：敏感信息/密钥扫描（golang 钩子，由 pre-commit 自动编译，需本机安装 Go）
+  - repo: https://gitcode.com/GitHub_Trending/gi/gitleaks # 国内网络可使用gitcode镜像仓加速下载
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
